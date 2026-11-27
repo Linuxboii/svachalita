@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Svachalita</title>
+  <meta name="description" content="Finite automata lab: build DFAs and NFAs, step through strings, convert and minimize.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>Svachalita</h1>
+      <p>Draw a finite automaton, feed it a string, and watch which states light up.</p>
+    </div>
+    <button id="theme" class="ghost" type="button">Dark</button>
+  </header>
+
+  <main class="lab">
+    <section class="panel def" aria-labelledby="h-def">
+      <h2 id="h-def">Definition</h2>
+      <label class="field" for="example">Start from an example
+        <select id="example"></select>
+      </label>
+      <label class="field" for="dsl">Automaton text</label>
+      <textarea id="dsl" spellcheck="false" autocomplete="off" rows="14" aria-describedby="syntax-help"></textarea>
+      <ul id="errors" class="errors" role="alert" hidden></ul>
+      <details class="syntax" id="syntax-help">
+        <summary>How to write it</summary>
+        <pre>start q0          the initial state
+accept q2 q3      accepting states
+states q4         declare a lone state
+q0 a -> q1        one transition
+q0 a,b -> q1      several symbols
+q1 eps -> q2      empty move (ε)
+# comment</pre>
+        <p>Symbols are single characters. State names are any text without spaces.</p>
+      </details>
+    </section>
+
+    <section class="stage" aria-labelledby="h-diagram">
+      <div class="stage-head">
+        <h2 id="h-diagram">Diagram <span id="kind" class="kind"></span></h2>
+        <div class="toolbar" role="toolbar" aria-label="Diagram tools">
+          <button type="button" data-tool="move" aria-pressed="true">Move</button>
+          <button type="button" data-tool="state" aria-pressed="false">State</button>
+          <button type="button" data-tool="edge" aria-pressed="false">Transition</button>
+          <button type="button" data-tool="accept" aria-pressed="false">Accepting</button>
+          <button type="button" data-tool="start" aria-pressed="false">Start</button>
+          <button type="button" data-tool="delete" aria-pressed="false">Delete</button>
+          <span class="sep" aria-hidden="true"></span>
+          <button type="button" id="layout" class="ghost">Tidy layout</button>
+          <button type="button" id="undo" class="ghost" disabled>Undo</button>
+        </div>
+      </div>
+      <p id="hint" class="hint" aria-live="polite"></p>
+      <div class="canvas">
+        <svg id="diagram" role="group" aria-label="State diagram" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <p id="meta" class="meta" aria-live="polite"></p>
+    </section>
+
+    <section class="panel run" aria-labelledby="h-run">
+      <h2 id="h-run">Run a string</h2>
+      <label class="field" for="input">Input</label>
+      <input id="input" type="text" spellcheck="false" autocomplete="off">
+      <div id="tape" class="tape" aria-hidden="true"></div>
+      <div class="controls">
+        <button type="button" id="rewind" class="ghost" aria-label="Back to the first step">|&lt;</button>
+        <button type="button" id="back" class="ghost" aria-label="Previous step">&lt;</button>
+        <button type="button" id="step">Step</button>
+        <button type="button" id="play" class="ghost">Play</button>
+        <button type="button" id="runall" class="ghost">To end</button>
+      </div>
+      <p id="verdict" class="verdict" aria-live="polite"></p>
+
+      <h2>Transform</h2>
+      <div class="ops">
+        <button type="button" id="toDfa">NFA to DFA</button>
+        <button type="button" id="minimize">Minimize DFA</button>
+      </div>
+      <form id="regexForm" class="regex">
+        <label class="field" for="regex">Regular expression to ε-NFA</label>
+        <div class="inline">
+          <input id="regex" type="text" value="(a|b)*abb" spellcheck="false" autocomplete="off">
+          <button type="submit">Build</button>
+        </div>
+        <small>Supports | * + ? ( ) and implicit concatenation. Escape with \.</small>
+      </form>
+      <p id="opMsg" class="opmsg" aria-live="polite"></p>
+
+      <h2>Transition table</h2>
+      <div class="tablewrap"><table id="ttable"></table></div>
+      <div id="notes" class="notes"></div>
+    </section>
+  </main>
+
+  <dialog id="symDialog" aria-labelledby="symTitle">
+    <form method="dialog">
+      <h3 id="symTitle">Transition</h3>
+      <label class="field" for="symInput">Symbols, separated by commas (eps for ε)</label>
+      <input id="symInput" type="text" autocomplete="off" spellcheck="false" required>
+      <p id="symError" class="err"></p>
+      <div class="inline end">
+        <button value="cancel" class="ghost" formnovalidate>Cancel</button>
+        <button value="ok">Add transition</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="automata.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

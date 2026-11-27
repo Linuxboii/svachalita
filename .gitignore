@@ -1,0 +1,11 @@
+# OS and editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Tooling, in case you add any
+node_modules/
+*.log
